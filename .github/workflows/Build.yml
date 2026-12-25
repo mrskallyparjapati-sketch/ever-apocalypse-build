@@ -1,0 +1,44 @@
+
+name: EVER APOCALYPSE Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extract Source ZIP
+        run: |
+          unzip -q EVER-APOCALYPSE-v1.8.0-CLOUD-AI-SOURCE.zip
+
+      - name: Build Plugin
+        run: |
+          cd EVER-APOCALYPSE
+          gradle clean build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVER-APOCALYPSE-JAR
+          path: EVER-APOCALYPSE/build/libs/*.jar
+          if-no-files-found: error
+          
